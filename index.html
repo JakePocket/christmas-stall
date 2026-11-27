@@ -340,7 +340,7 @@ table.odds{width:100%; border-collapse:collapse; font-size:17px}
 <script>
 (() => {
 'use strict';
-const VERSION = '1.0';
+const VERSION = '1.1';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -363,8 +363,8 @@ const DEFAULTS = {
     { emoji: '🌟', name: 'Super', price: 5 }
   ],
   prizes: {
-    kid:   { emoji: '🍦', name: 'Ice cream', cost: 1.5, stock: 30 },
-    adult: { emoji: '🍺', name: 'Drink', cost: 5, stock: 15 }
+    kid:   { emoji: '🍦', name: 'Ice cream', cost: 4, stock: 5 },
+    adult: { emoji: '🍺', name: 'Drink', cost: 8, stock: 3 }
   },
   payout: 20,   // % of what someone spends that, on average, comes back as prizes
   cap: 50,      // the golden slice never gets bigger than this % of the wheel
