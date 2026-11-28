@@ -8,6 +8,7 @@ A till and prize wheel for Link and Marcus's stall at the pub Christmas fair. Pl
 
 ## How it works
 
+0. It opens on a **holding screen** (fairy lights, a sleigh, Link and Marcus in Santa hats, TOUCH TO START). It comes back by itself after 60 seconds with no taps and an empty basket, or tap the title on the till to show it.
 1. Tap the price buttons to fill the basket (tap more than once for more items, the minus button takes one off).
 2. **Paid! Spin time** shows the total, a change helper, and asks who is spinning: a kid (ice cream wheel) or a grown-up (drink wheel).
 3. Tap SPIN or flick the wheel. The golden slice wins the prize.
@@ -22,7 +23,7 @@ A till and prize wheel for Link and Marcus's stall at the pub Christmas fair. Pl
 
 ## Grown-ups' settings
 
-Hold the ⚙️ cog for about a second, then enter the PIN (default **1225**). Change prices, prizes, costs, stock, odds, wheel slices, names and PIN. See takings, prizes given and per-kid totals, remove mistaken sales, run practice spins, or start a new day.
+Hold the ⚙️ cog for about a second, then enter the PIN (default **1225**). Change prices, prizes, costs, stock, odds, wheel slices, names, holding screen timer and PIN. Add a photo of each seller under **Photos** (camera or photo library); photos are cropped square and kept on the iPad only, never in this repo. See takings, prizes given and per-kid totals, remove mistaken sales, run practice spins, or start a new day.
 
 Everything is saved on the iPad itself (browser storage). Nothing is sent anywhere.
 
