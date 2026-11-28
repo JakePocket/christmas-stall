@@ -8,7 +8,7 @@ A till and prize wheel for Link and Marcus's stall at the pub Christmas fair. Pl
 
 ## How it works
 
-0. It opens on a **holding screen** (fairy lights, a sleigh, Link and Marcus in Santa hats, TOUCH TO START). It comes back by itself after 60 seconds with no taps and an empty basket, or tap the title on the till to show it.
+0. It opens on a **holding screen** (fairy lights, a sleigh, Link and Marcus in Santa hats, TOUCH TO START). It comes back by itself after 60 seconds with no taps and an empty basket, or tap the title on the till to show it. It plays sleigh bells and a bit of "We Wish You a Merry Christmas" as it appears.
 1. Tap the price buttons to fill the basket (tap more than once for more items, the minus button takes one off).
 2. **Paid! Spin time** shows the total, a change helper, and asks who is spinning: a kid (ice cream wheel) or a grown-up (drink wheel).
 3. Tap SPIN or flick the wheel. The golden slice wins the prize.
