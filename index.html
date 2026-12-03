@@ -60,10 +60,10 @@ header{display:flex; align-items:center; gap:16px; flex-wrap:wrap}
 .cog circle{fill:none; stroke:var(--gold); stroke-width:4; stroke-dasharray:138; stroke-dashoffset:138}
 .cog.holding circle{transition:stroke-dashoffset .9s linear; stroke-dashoffset:0}
 
-.till{display:grid; grid-template-columns: 1.4fr 1fr; gap:clamp(14px,2.4vmin,28px); min-height:0}
+.till{display:grid; grid-template-columns: 1.65fr 1fr; gap:clamp(14px,2.4vmin,28px); min-height:0}
 @media (orientation:portrait){ .till{grid-template-columns:1fr; grid-template-rows: 1.25fr 1fr} }
 
-.items{display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:clamp(14px,2.4vmin,26px); min-height:0; padding-bottom:10px}
+.items{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:clamp(14px,2.4vmin,26px); min-height:0; padding-bottom:10px}
 .item{position:relative; border-radius:clamp(22px,3.4vmin,36px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(4px,1vmin,10px);
   background:
     linear-gradient(90deg, transparent 45%, rgba(255,255,255,.22) 45% 55%, transparent 55%),
@@ -72,8 +72,8 @@ header{display:flex; align-items:center; gap:16px; flex-wrap:wrap}
   box-shadow: 0 10px 0 var(--cd), 0 16px 30px rgba(0,0,0,.35);
   transition: transform .08s, box-shadow .08s; min-height:0; overflow:visible}
 .item:active{transform:translateY(7px); box-shadow:0 3px 0 var(--cd), 0 6px 14px rgba(0,0,0,.3)}
-.item .em{font-size:clamp(46px,9vmin,100px); line-height:1; filter:drop-shadow(0 4px 0 rgba(0,0,0,.2))}
-.item .nm{font-weight:900; font-size:clamp(20px,3.2vmin,34px); text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.item .em{font-size:clamp(46px,12vmin,120px); line-height:1; filter:drop-shadow(0 4px 0 rgba(0,0,0,.2))}
+.item .nm{font-weight:900; font-size:clamp(18px,3.1vmin,32px); line-height:1.1; text-align:center; padding:0 6px; text-shadow:0 2px 0 rgba(0,0,0,.25)}
 .item .pr{background:var(--cream); color:var(--ink); font-weight:900; font-size:clamp(28px,5vmin,54px); padding:2px clamp(16px,2.4vmin,26px); border-radius:999px; box-shadow:0 4px 0 rgba(0,0,0,.2)}
 .item .badge{position:absolute; top:-12px; right:-10px; min-width:clamp(44px,6vmin,62px); height:clamp(44px,6vmin,62px); border-radius:999px; padding:0 10px;
   background:var(--gold); color:var(--ink); font-weight:900; font-size:clamp(22px,3.4vmin,34px); display:grid; place-items:center; border:4px solid #fff; box-shadow:0 4px 0 var(--gold-d)}
@@ -474,7 +474,7 @@ table.odds{width:100%; border-collapse:collapse; font-size:17px}
 <script>
 (() => {
 'use strict';
-const VERSION = '1.4';
+const VERSION = '1.5';
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -492,11 +492,14 @@ const DEFAULTS = {
   title: 'Christmas Spin & Win',
   sellers: [{ name: 'Link', emoji: '🐧' }, { name: 'Marcus', emoji: '🦌' }],
   items: [
-    { emoji: '🍬', name: 'Small', price: 1 },
-    { emoji: '🍪', name: 'Medium', price: 2 },
-    { emoji: '🎁', name: 'Large', price: 3 },
-    { emoji: '🌟', name: 'Super', price: 5 }
+    { emoji: '🕶️', name: 'Santa glasses', price: 2.5 },
+    { emoji: '🎀', name: 'Hair band', price: 2 },
+    { emoji: '🎶', name: 'Music box', price: 3 },
+    { emoji: '🖊️', name: 'Pen', price: 1 },
+    { emoji: '🥤', name: 'Straw', price: 1.5 },
+    { emoji: '☕', name: 'Coffee cup', price: 4 }
   ],
+  itemsRev: 2, // bump when the items above are replaced, so an iPad with older saved items picks up the new ones
   prizes: {
     kid:   { emoji: '🍦', name: 'Ice cream', cost: 4, stock: 5 },
     adult: { emoji: '🍺', name: 'Drink', cost: 8, stock: 3 }
@@ -521,11 +524,14 @@ function merge(def, val) {
   if (typeof def === 'object') { const o = {}; for (const k in def) o[k] = merge(def[k], val[k]); return o; }
   return typeof val === typeof def ? val : def;
 }
-let S = merge(DEFAULTS, store.get('stall.settings'));
+const savedSettings = store.get('stall.settings');
+if (savedSettings && savedSettings.itemsRev !== DEFAULTS.itemsRev) { delete savedSettings.items; delete savedSettings.itemsRev; }
+let S = merge(DEFAULTS, savedSettings);
 let day = store.get('stall.day', null) || { sales: [] };
 if (!Array.isArray(day.sales)) day = { sales: [] };
 let seller = store.get('stall.seller', 0) === 1 ? 1 : 0;
-let basket = [0, 0, 0, 0];
+const emptyBasket = () => S.items.map(() => 0);
+let basket = emptyBasket();
 // photos of the two sellers, kept on this iPad only (not part of settings, so Reset keeps them)
 let faces = store.get('stall.faces', [null, null]);
 if (!Array.isArray(faces)) faces = [null, null];
@@ -691,7 +697,7 @@ const fx = (() => {
 })();
 
 /* ------------------------------------------------------------------ till */
-const ITEM_COLOURS = [['#e8383d', '#a3202a'], ['#22a45d', '#13703b'], ['#2f6fe0', '#1c4aa8'], ['#8a4bd6', '#5d2b98']];
+const ITEM_COLOURS = [['#e8383d', '#a3202a'], ['#22a45d', '#13703b'], ['#2f6fe0', '#1c4aa8'], ['#8a4bd6', '#5d2b98'], ['#e0701a', '#a34c0a'], ['#d63f8c', '#982460']];
 function renderHeader() {
   $('#names').textContent = `${S.sellers[0].name} & ${S.sellers[1].name}'s`;
   $('#title').textContent = S.title;
@@ -710,7 +716,7 @@ function renderItems() {
 function renderBasket() {
   $$('#items .item').forEach((b, i) => { const bd = $('.badge', b); bd.hidden = !basket[i]; bd.textContent = basket[i]; });
   const lines = basket.map((n, i) => n ? `<div class="line"><span class="e">${esc(S.items[i].emoji)}</span><span>${esc(S.items[i].name)} <span class="q">× ${n}</span></span><span>${money(n * S.items[i].price)}</span><button class="minus" data-act="minus" data-i="${i}" aria-label="Take one off">−</button></div>` : '').join('');
-  $('#lines').innerHTML = lines || `<div class="empty"><div><span class="big">👆</span>Tap a treat to add it</div></div>`;
+  $('#lines').innerHTML = lines || `<div class="empty"><div><span class="big">👆</span>Tap something to add it</div></div>`;
   const t = basketTotal();
   $('#total').textContent = money(t);
   $('#paidBtn').disabled = t <= 0;
@@ -718,7 +724,7 @@ function renderBasket() {
 }
 function renderTill() { renderHeader(); renderItems(); renderBasket(); }
 function bumpTotal() { const t = $('#total'); t.classList.remove('bump'); void t.offsetWidth; t.classList.add('bump'); }
-function flyToBasket(btn, i) { // the treat's emoji arcs over into the basket
+function flyToBasket(btn, i) { // the item's emoji arcs over into the basket
   const em = $('.em', btn), target = $('#total');
   if (REDUCE || !em || !em.animate) { bumpTotal(); return; }
   const r = em.getBoundingClientRect(), t = target.getBoundingClientRect();
@@ -878,7 +884,7 @@ function startSpin() {
   let sale = null;
   if (!WH.test) {
     sale = recordSale({ wheel: WH.w, chance: WH.p, win: !!seg.win, label: seg.win ? S.prizes[WH.w].name : seg.label });
-    basket = [0, 0, 0, 0];
+    basket = emptyBasket();
   }
   const cur = WH.rot, curMod = ((cur % 360) + 360) % 360, target = (360 - theta) % 360;
   const turns = 5 + Math.floor(rand() * 3), end = cur + turns * 360 + ((target - curMod + 360) % 360);
@@ -991,7 +997,7 @@ function buildLights() {
   $('#lights').innerHTML = `<svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#2c3a2e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>` + bulbs;
 }
 function attractLines() {
-  return ['Every treat gets a spin of the wheel! 🎡', `Spin the wheel, find the golden slice ⭐`, `Merry Christmas from ${S.sellers[0].name} & ${S.sellers[1].name}! 🎄`, 'Ho ho ho! 🎅'];
+  return ['Buy anything, get a spin of the wheel! 🎡', `Spin the wheel, find the golden slice ⭐`, `Merry Christmas from ${S.sellers[0].name} & ${S.sellers[1].name}! 🎄`, 'Ho ho ho! 🎅'];
 }
 function renderAttract() {
   $('#attNames').textContent = `${S.sellers[0].name} & ${S.sellers[1].name}'s`;
@@ -1092,8 +1098,8 @@ function renderSettings() {
     </section>
 
     <section class="sec">
-      <h3>Price buttons</h3>
-      <p class="help">The four big buttons on the till.</p>
+      <h3>Items and prices</h3>
+      <p class="help">The big buttons on the till.</p>
       ${S.items.map((_, i) => `<div class="row3">${fld('Emoji', `items.${i}.emoji`)}${fld('Name', `items.${i}.name`)}${fld('Price £', `items.${i}.price`, 'num')}</div>`).join('')}
     </section>
 
@@ -1163,7 +1169,7 @@ function updateLive() {
   const cl = $('#capLab'); if (cl) cl.textContent = S.cap + '%';
   const lo = $('#liveOdds');
   if (lo) {
-    const spends = [...new Set(S.items.map(i => +i.price).concat([+S.items[0].price + +S.items[3].price, 10]))].filter(v => v > 0).sort((a, b) => a - b);
+    const spends = [...new Set(S.items.map(i => +i.price).concat([5, 10]))].filter(v => v > 0).sort((a, b) => a - b);
     const worst = stock('kid') * S.prizes.kid.cost + stock('adult') * S.prizes.adult.cost;
     lo.innerHTML = `<table class="odds"><tr><th>If they spend</th><th>${esc(S.prizes.kid.emoji)} ${esc(S.prizes.kid.name)} chance</th><th>${esc(S.prizes.adult.emoji)} ${esc(S.prizes.adult.name)} chance</th></tr>
       ${spends.map(v => { const k = chance('kid', v, true), a = chance('adult', v, true); return `<tr><td><b>${money(v)}</b></td><td>${pct(k)} <small>${oneIn(k)}</small></td><td>${pct(a)} <small>${oneIn(a)}</small></td></tr>`; }).join('')}
@@ -1219,12 +1225,12 @@ document.addEventListener('click', e => {
       break;
     }
     case 'minus': basket[i] = Math.max(0, basket[i] - 1); renderBasket(); break;
-    case 'clear': basket = [0, 0, 0, 0]; renderBasket(); break;
+    case 'clear': basket = emptyBasket(); renderBasket(); break;
     case 'seller': seller = i; store.set('stall.seller', seller); renderHeader(); audio.pop(); break;
     case 'paid': openPay(); break;
     case 'cash': pickCash(+b.dataset.v); break;
     case 'closePay': $('#pay').hidden = true; break;
-    case 'nospin': recordSale({}); basket = [0, 0, 0, 0]; $('#pay').hidden = true; renderTill(); break;
+    case 'nospin': recordSale({}); basket = emptyBasket(); $('#pay').hidden = true; renderTill(); break;
     case 'wheel': openWheel(b.dataset.w, basketTotal(), false); break;
     case 'closeWheel': if (!WH.spinning && !WH.done) { $('#wheelScreen').hidden = true; if (!WH.test) openPay(); } break;
     case 'spin': startSpin(); break;
@@ -1241,7 +1247,7 @@ document.addEventListener('click', e => {
       if (confirm('Remove this sale? Its takings and any prize it won will come off the totals.')) { day.sales = day.sales.filter(s => s.id !== b.dataset.id); saveDay(); renderTill(); updateLive(); }
       break;
     case 'newDay':
-      if (confirm('Start a new day? This clears all of today\'s sales and refills the prize stock.')) { day = { sales: [] }; saveDay(); basket = [0, 0, 0, 0]; renderTill(); renderSettings(); }
+      if (confirm('Start a new day? This clears all of today\'s sales and refills the prize stock.')) { day = { sales: [] }; saveDay(); basket = emptyBasket(); renderTill(); renderSettings(); }
       break;
     case 'resetSettings':
       if (confirm('Put all settings back to how they started? Sales are kept.')) { S = clone(DEFAULTS); saveS(); renderTill(); renderSettings(); }
