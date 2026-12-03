@@ -11,19 +11,20 @@ A till and prize wheel for Link and Marcus's stall at the pub Christmas fair. Pl
 0. It opens on a **holding screen** (fairy lights, a sleigh, Link and Marcus in Santa hats, TOUCH TO START). It comes back by itself after 60 seconds with no taps and an empty basket, or tap the title on the till to show it. It plays sleigh bells and a bit of "We Wish You a Merry Christmas" as it appears.
 1. Tap the item buttons to fill the basket (tap more than once for more of the same, the minus button takes one off). Items: Santa glasses £2.50, hair band £2, music box £3, pen £1, straw £1.50, coffee cup £4.
 2. **Paid! Spin time** shows the total, a change helper, and asks who is spinning: a kid (ice cream wheel) or a grown-up (drink wheel).
-3. Tap SPIN or flick the wheel. The golden slice wins the prize.
+3. Tap SPIN or flick the wheel. Gold wins the big prize (ice cream or drink), silver wins the small prize, red and green say "Better luck next time".
 4. Tap the name at the top to switch who is serving. Each kid's sale count shows next to their name.
 
 ## Odds
 
-- The golden slice is sized by spend: `chance = prize budget % × spend ÷ prize cost`, capped (default 50%).
-- Default prize budget is 20%, so on average about 20p of every £1 goes on prizes.
+- Each prize's slice is sized by spend: `chance = its share of the prize budget × spend ÷ prize cost`, capped (defaults: gold 50%, silver 40% in total). At least 10% of the wheel is always "Better luck next time".
+- Default prize budget is 20%, so on average about 20p of every £1 goes on prizes. A quarter of that goes on the small prize (5p) and the rest on the big one (15p).
+- The small prize is a placeholder ("Small prize", £0.50, 20 in stock) until the real one is set. It is shared by both wheels.
 - Each spin picks a random point on the wheel and the slice under it is the result, so what people see is the real chance.
-- Prize stock is the hard limit. When it runs out the golden slice disappears. Worst case = stock × cost for both prizes (shown in settings).
+- Prize stock is the hard limit. When a prize runs out its slice disappears. Worst case = stock × cost added up for all three prizes (shown in settings).
 
 ## Grown-ups' settings
 
-Hold the ⚙️ cog for about a second, then enter the PIN (default **1225**). Change prices, prizes, costs, stock, odds, wheel slices, names, holding screen timer and PIN. Add a photo of each seller under **Photos** (camera or photo library); photos are cropped square and kept on the iPad only, never in this repo. See takings, prizes given and per-kid totals, remove mistaken sales, run practice spins, or start a new day.
+Hold the ⚙️ cog for about a second, then enter the PIN (default **1225**). Change prices, prizes, costs, stock, odds, the "Better luck next time" message, names, holding screen timer and PIN. Add a photo of each seller under **Photos** (camera or photo library); photos are cropped square and kept on the iPad only, never in this repo. See takings, prizes given and per-kid totals, remove mistaken sales, run practice spins, or start a new day.
 
 Everything is saved on the iPad itself (browser storage). Nothing is sent anywhere.
 

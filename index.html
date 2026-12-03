@@ -143,8 +143,8 @@ header{display:flex; align-items:center; gap:16px; flex-wrap:wrap}
 .wh-head p b{color:var(--gold)}
 .chip{display:inline-block; margin-top:10px; padding:6px 16px; border-radius:999px; background:rgba(255,255,255,.12); font-weight:800; font-size:clamp(16px,2.2vmin,22px)}
 .chip.test{background:var(--orange)}
-.stage{--size:min(62vh, 88vw, 860px); position:relative; width:var(--size); height:var(--size); flex:none}
-@media (orientation:landscape){ .stage{--size:min(64vh, 70vw, 860px)} }
+.stage{--size:min(62vh, 88vw, 860px); position:relative; width:var(--size); height:var(--size); flex:none; margin-top:calc(var(--size) * .035)}
+@media (orientation:landscape){ .stage{--size:min(58vh, 70vw, 860px)} }
 .rim{position:absolute; inset:0; border-radius:50%;
   background: repeating-conic-gradient(var(--red) 0 7.5deg, #fff 7.5deg 15deg);
   box-shadow: 0 0 0 6px var(--gold), 0 0 60px rgba(255,207,63,.45), 0 20px 50px rgba(0,0,0,.5)}
@@ -162,7 +162,7 @@ header{display:flex; align-items:center; gap:16px; flex-wrap:wrap}
 .hub .star{font-size:1.1em; display:block}
 .pointer{position:absolute; left:50%; top:-4.5%; width:12%; transform:translateX(-50%); transform-origin:50% 30%; z-index:3; filter:drop-shadow(0 6px 6px rgba(0,0,0,.4))}
 .pointer svg{display:block; width:100%; height:auto}
-.spin-btn{width:min(520px, 80vw)}
+.spin-btn{width:min(520px, 80vw); flex:none}
 .spin-btn.go{animation:pulse 1.2s infinite}
 @keyframes pulse{50%{transform:scale(1.05)}}
 .hint{font-weight:800; opacity:.6; font-size:clamp(15px,2vmin,20px); margin-top:-6px}
@@ -205,7 +205,7 @@ header{display:flex; align-items:center; gap:16px; flex-wrap:wrap}
 .sec.wide{grid-column:1/-1}
 .sec h3{margin:0 0 4px; font-size:22px; font-weight:900; color:var(--gold)}
 .sec .help{margin:0 0 14px; opacity:.75; font-size:16px; line-height:1.4}
-.stats{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+.stats{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
 @media (max-width:820px){ .stats{grid-template-columns:repeat(2,1fr)} }
 .stat{background:rgba(255,255,255,.07); border-radius:16px; padding:12px 14px}
 .stat small{display:block; opacity:.7; font-weight:700; font-size:14px}
@@ -277,6 +277,8 @@ table.odds{width:100%; border-collapse:collapse; font-size:17px}
 .flash{position:absolute; inset:0; pointer-events:none; opacity:0; background:radial-gradient(circle at 50% 55%, #fff 0%, rgba(255,240,180,.85) 35%, transparent 70%)}
 .result .em{animation:boing .8s cubic-bezier(.2,1.6,.4,1), dance 1.5s ease-in-out .8s infinite}
 @keyframes dance{25%{transform:rotate(-9deg) scale(1.06)} 75%{transform:rotate(9deg) scale(1.06)}}
+.word{white-space:nowrap}
+.wh-head p b.sv{color:#dfe8f6}
 .ltr{display:inline-block; animation:ltr .6s cubic-bezier(.2,1.6,.4,1) both; animation-delay:calc(var(--i) * 45ms + .15s)}
 @keyframes ltr{from{transform:translateY(-70px) scale(.3) rotate(-20deg); opacity:0}}
 
@@ -312,7 +314,7 @@ table.odds{width:100%; border-collapse:collapse; font-size:17px}
 .f1 .plate{transform:translateX(-50%) rotate(5deg)}
 .mini{--m:min(23vh,18vw,280px); position:relative; width:var(--m); height:var(--m); flex:none}
 .mini-wheel{position:absolute; inset:0; border-radius:50%; animation:turn 9s linear infinite;
-  background:conic-gradient(#ffcf3f 0 54deg, #e8383d 54deg 115deg, #22a45d 115deg 176deg, #2f6fe0 176deg 237deg, #8a4bd6 237deg 298deg, #f2761d 298deg 360deg);
+  background:conic-gradient(#ffcf3f 0 48deg, #e8383d 48deg 100deg, #dfe7f2 100deg 152deg, #22a45d 152deg 204deg, #e8383d 204deg 256deg, #dfe7f2 256deg 308deg, #22a45d 308deg 360deg);
   box-shadow:0 0 0 6px #fff, 0 0 0 13px var(--gold), 0 0 60px rgba(255,207,63,.55)}
 .mini-hub{position:absolute; left:50%; top:50%; width:28%; height:28%; transform:translate(-50%,-50%); border-radius:50%; display:grid; place-items:center; font-size:calc(var(--m) * .13);
   background:radial-gradient(circle at 35% 30%, #fff3b0, var(--gold) 45%, var(--gold-d)); border:4px solid #fff; box-shadow:0 5px 0 rgba(0,0,0,.25)}
@@ -474,7 +476,7 @@ table.odds{width:100%; border-collapse:collapse; font-size:17px}
 <script>
 (() => {
 'use strict';
-const VERSION = '1.5';
+const VERSION = '1.6';
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -502,14 +504,14 @@ const DEFAULTS = {
   itemsRev: 2, // bump when the items above are replaced, so an iPad with older saved items picks up the new ones
   prizes: {
     kid:   { emoji: '🍦', name: 'Ice cream', cost: 4, stock: 5 },
-    adult: { emoji: '🍺', name: 'Drink', cost: 8, stock: 3 }
+    adult: { emoji: '🍺', name: 'Drink', cost: 8, stock: 3 },
+    small: { emoji: '🎁', name: 'Small prize', cost: 0.5, stock: 20 } // placeholder; on both wheels, one shared pile
   },
-  payout: 20,   // % of what someone spends that, on average, comes back as prizes
-  cap: 50,      // the golden slice never gets bigger than this % of the wheel
-  fun: {
-    kid:   ['High five! ✋', 'Elf dance! 💃', 'Jingle! 🔔', 'Snowball! ⛄', 'Ho ho ho! 🎅'],
-    adult: ['Merry Christmas! 🎄', 'Sing a carol! 🎶', 'Ho ho ho! 🎅', 'So close! ❄️', 'Cheers anyway! 🥂']
-  },
+  payout: 20,     // % of what someone spends that, on average, comes back as prizes (big and small together)
+  smallShare: 25, // % of that budget that goes on the small prize
+  cap: 50,        // the golden slice never gets bigger than this % of the wheel
+  smallCap: 40,   // same for the silver (small prize) slices
+  lose: 'Better luck next time 🍀',
   sound: true,
   attract: 60, // seconds of no taps before the holding screen comes back (0 = never)
   pin: '1225'
@@ -541,14 +543,20 @@ const saveDay = () => store.set('stall.day', day);
 
 /* ------------------------------------------------------------------ odds */
 const stock = w => Math.max(0, Math.floor(+S.prizes[w].stock || 0));
-const given = w => day.sales.filter(s => s.wheel === w && s.win).length;
-const left = w => Math.max(0, stock(w) - given(w));
-function chance(w, total, ignoreStock) {
-  if (!ignoreStock && left(w) <= 0) return 0;
-  const cost = +S.prizes[w].cost || 0;
-  const raw = cost > 0 ? S.payout * total / cost : S.cap;
-  return Math.max(0, Math.min(S.cap, raw)) / 100;
+const given = k => day.sales.filter(s => s.win && (s.prize || s.wheel) === k).length; // sales from before v1.6 have no .prize
+const left = k => Math.max(0, stock(k) - given(k));
+function chance(k, total, ignoreStock) { // k = 'kid', 'adult' or 'small'
+  if (!ignoreStock && left(k) <= 0) return 0;
+  const small = k === 'small', cost = +S.prizes[k].cost || 0, cap = small ? S.smallCap : S.cap;
+  const budget = S.payout * (small ? S.smallShare : 100 - S.smallShare) / 100;
+  const raw = budget <= 0 ? 0 : cost > 0 ? budget * total / cost : cap;
+  return Math.max(0, Math.min(cap, raw)) / 100;
 }
+function odds(w, total, ignoreStock) { // the whole wheel: at least 10% is always "better luck next time"
+  const big = chance(w, total, ignoreStock);
+  return { big, small: Math.max(0, Math.min(chance('small', total, ignoreStock), .9 - big)) };
+}
+const aAn = n => (/^[aeiou]/i.test(n) ? 'an ' : 'a ') + n.toLowerCase();
 const pct = p => (p * 100 < 10 && p > 0 ? (p * 100).toFixed(1).replace(/\.0$/, '') : Math.round(p * 100)) + '%';
 const oneIn = p => p <= 0 ? 'never' : p >= 0.5 ? (p >= .99 ? 'every time' : 'about 1 in ' + Math.max(1, Math.round(1 / p))) : 'about 1 in ' + Math.round(1 / p);
 const basketTotal = () => basket.reduce((t, n, i) => t + n * (+S.items[i].price || 0), 0);
@@ -753,7 +761,7 @@ function openPay() {
   $('#change').textContent = '';
   for (const w of ['kid', 'adult']) {
     const p = S.prizes[w];
-    $('#' + w + 'Who').textContent = left(w) > 0 ? `Spin for a free ${p.name.toLowerCase()}` : `All gone, spin for fun`;
+    $('#' + w + 'Who').textContent = left(w) > 0 ? `Spin for a free ${p.name.toLowerCase()}` : left('small') > 0 ? `Spin for ${aAn(S.prizes.small.name)}` : `All gone, spin for fun`;
     $('#' + w + 'Em').textContent = p.emoji;
   }
   $('#pay').hidden = false;
@@ -775,16 +783,29 @@ function recordSale(extra) {
 }
 
 /* ------------------------------------------------------------------ wheel */
-const SEG_COLOURS = ['#e8383d', '#22a45d', '#2f6fe0', '#8a4bd6', '#f2761d', '#13703b'];
-const WH = { w: 'kid', total: 0, test: false, segs: [], rot: 0, spinning: false, done: false, p: 0 };
+const LOSE_COLOURS = ['#e8383d', '#22a45d'];
+const WH = { w: 'kid', total: 0, test: false, segs: [], rot: 0, spinning: false, done: false, p: { big: 0, small: 0 } };
 function buildSegs(w, p) {
-  const labels = (S.fun[w] || []).filter(Boolean); if (!labels.length) labels.push('Merry Christmas! 🎄');
-  const segs = [];
-  if (p > 0) segs.push({ win: true, size: p, label: S.prizes[w].name, emoji: S.prizes[w].emoji });
-  labels.forEach(l => segs.push({ win: false, size: (1 - p) / labels.length, label: l }));
-  let a = 0; segs.forEach((s, i) => { s.a0 = a; a += s.size * 360; s.a1 = a; s.col = s.win ? null : SEG_COLOURS[(i - (p > 0 ? 1 : 0)) % SEG_COLOURS.length]; });
+  // gold = big prize (one slice), silver = small prize (one slice, or two once it is big enough to share), red and green = better luck next time
+  const lose = 1 - p.big - p.small, nL = lose < .24 ? 2 : 4, nS = p.small <= 0 ? 0 : p.small >= .16 && nL === 4 ? 2 : 1;
+  const G = { k: w, size: p.big }, V = { k: 'small', size: nS ? p.small / nS : 0 }, L = { k: null, size: lose / nL };
+  const order = nL === 2 ? [G, L, V, L] : nS === 2 ? [G, L, V, L, L, V, L] : [G, L, L, V, L, L];
+  const label = (S.lose || '').trim() || 'Better luck next time 🍀';
+  let a = 0, n = 0;
+  const segs = order.filter(x => x.size > 0).map(x => {
+    const pr = x.k && S.prizes[x.k], g = { k: x.k, win: !!x.k, big: !!x.k && x.k !== 'small', size: x.size, label: pr ? pr.name : label, emoji: pr ? pr.emoji : '' };
+    g.a0 = a; a += x.size * 360; g.a1 = a;
+    if (!g.win) g.col = LOSE_COLOURS[n++ % 2];
+    return g;
+  });
   segs[segs.length - 1].a1 = 360;
   return segs;
+}
+function twoLines(t) { // break a long label near the middle
+  const w = t.split(' '); if (t.length < 13 || w.length < 2) return [t];
+  let best = null;
+  for (let i = 1; i < w.length; i++) { const l = [w.slice(0, i).join(' '), w.slice(i).join(' ')], m = Math.max(l[0].length, l[1].length); if (!best || m < best.m) best = { l, m }; }
+  return best.l;
 }
 function splitEmoji(label) { // "High five! ✋" -> ["High five!", "✋"]
   const m = label.match(/^(.*?)\s*(\p{Extended_Pictographic}[\p{Extended_Pictographic}‍️\p{Emoji_Modifier}]*)\s*$/u);
@@ -798,7 +819,11 @@ function drawWheel() {
   const rad = d => (d - 90) * Math.PI / 180;
   for (const s of WH.segs) {
     c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, R + 1, rad(s.a0), rad(s.a1)); c.closePath();
-    if (s.win) { const g = c.createRadialGradient(0, 0, R * .1, 0, 0, R); g.addColorStop(0, '#fff3b0'); g.addColorStop(.55, '#ffcf3f'); g.addColorStop(1, '#e8a400'); c.fillStyle = g; }
+    if (s.win) {
+      const g = c.createRadialGradient(0, 0, R * .1, 0, 0, R);
+      (s.big ? ['#fff3b0', '#ffcf3f', '#e8a400'] : ['#ffffff', '#e3eaf4', '#aebbd0']).forEach((col, i) => g.addColorStop([0, .55, 1][i], col));
+      c.fillStyle = g;
+    }
     else c.fillStyle = s.col;
     c.fill();
     c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = Math.max(2, size * .005); c.stroke();
@@ -813,28 +838,28 @@ function drawWheel() {
       c.textAlign = 'center'; c.textBaseline = 'middle';
       c.save(); c.translate(R * .78, 0); c.rotate(Math.PI / 2); c.font = `${es}px system-ui`; c.fillText(s.emoji, 0, 0); c.restore();
       if (span > .5) { // room for words too
-        const family = getComputedStyle(document.body).fontFamily, txt = 'FREE ' + s.label.toUpperCase();
+        const family = getComputedStyle(document.body).fontFamily, txt = (s.big ? 'FREE ' : '') + s.label.toUpperCase();
         let fs = Math.min(R * .075, 2 * R * .5 * Math.sin(span / 2) * .3);
         c.font = `900 ${fs}px ${family}`;
         const maxLen = R * .36, tw = c.measureText(txt).width; // keep clear of the hub
         if (tw > maxLen) { fs *= maxLen / tw; c.font = `900 ${fs}px ${family}`; }
-        c.fillStyle = '#a3202a'; c.textAlign = 'right';
+        c.fillStyle = s.big ? '#a3202a' : '#1c3f7a'; c.textAlign = 'right';
         c.fillText(txt, R * .66, 0);
       }
       // sparkles
       c.fillStyle = '#fff';
       for (let k = 0; k < 6; k++) { const rr = R * (.35 + k * .1), aa = (k % 2 ? 1 : -1) * span * .25; c.beginPath(); c.arc(Math.cos(aa) * rr, Math.sin(aa) * rr, Math.max(1.5, R * .008), 0, 6.283); c.fill(); }
     } else {
-      const [words, emo] = splitEmoji(s.label);
+      const [words, emo] = splitEmoji(s.label), lines = twoLines(words);
       const chord = 2 * R * .55 * Math.sin(Math.min(span, Math.PI) / 2);
-      let fs = Math.min(R * .085, chord * .42);
+      let fs = Math.min(R * .085, chord * (lines.length > 1 ? .3 : .42));
       const family = getComputedStyle(document.body).fontFamily;
       c.font = `900 ${fs}px ${family}`;
       const maxLen = R * (emo ? .45 : .58); // keep clear of the hub
-      const w = c.measureText(words).width; if (w > maxLen) { fs *= maxLen / w; c.font = `900 ${fs}px ${family}`; }
+      const w = Math.max(...lines.map(l => c.measureText(l).width)); if (w > maxLen) { fs *= maxLen / w; c.font = `900 ${fs}px ${family}`; }
       c.fillStyle = '#fff'; c.textAlign = 'right'; c.textBaseline = 'middle';
       c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowOffsetY = 2;
-      if (fs > 7) c.fillText(words, emo ? R * .74 : R * .9, 0);
+      if (fs > 7) lines.forEach((l, i) => c.fillText(l, emo ? R * .74 : R * .9, (i - (lines.length - 1) / 2) * fs * 1.1));
       c.shadowColor = 'transparent';
       if (emo) { c.textAlign = 'center'; c.save(); c.translate(R * .85, 0); c.rotate(Math.PI / 2); c.font = `${Math.min(R * .11, chord * .55)}px system-ui`; c.fillText(emo, 0, 0); c.restore(); }
     }
@@ -854,14 +879,17 @@ function placeBulbs() {
 function setRot(r) { WH.rot = r; $('#spinner').style.transform = `rotate(${r}deg)`; }
 function openWheel(w, total, test) {
   Object.assign(WH, { w, total, test, spinning: false, done: false });
-  WH.p = chance(w, total, false);
+  WH.p = odds(w, total, false);
   WH.segs = buildSegs(w, WH.p);
   const pr = S.prizes[w];
   $('#whTitle').textContent = w === 'kid' ? `${pr.emoji} Kids' Wheel` : `${pr.emoji} Grown-ups' Wheel`;
-  $('#whSub').innerHTML = WH.p > 0 ? `Land on the <b>golden slice</b> to win a <b>FREE ${esc(pr.name.toUpperCase())}</b>!` : `All the ${esc(pr.name.toLowerCase())} prizes have gone, but spin for fun!`;
+  const sm = S.prizes.small, P = WH.p;
+  const gold = `<b>Gold</b> wins a <b>FREE ${esc(pr.name.toUpperCase())}</b>`, silver = `<b class="sv">silver</b> wins ${esc(aAn(sm.name))}`;
+  $('#whSub').innerHTML = P.big > 0 ? gold + (P.small > 0 ? `, ${silver}!` : '!')
+    : P.small > 0 ? `The ${esc(pr.name.toLowerCase())} prizes have gone, but ${silver}!` : 'All the prizes have gone, but spin for fun!';
   const chip = $('#whChip');
   chip.className = 'chip' + (test ? ' test' : '');
-  chip.textContent = test ? `Practice spin (${money(total)} spend), not counted` : (WH.p > 0 ? `You spent ${money(total)}, so the golden slice is ${pct(WH.p)} of the wheel` : `Thanks for spending ${money(total)}!`);
+  chip.textContent = test ? `Practice spin (${money(total)} spend), not counted` : (P.big + P.small > 0 ? `You spent ${money(total)}: ` + [P.big > 0 && `gold is ${pct(P.big)}`, P.small > 0 && `silver is ${pct(P.small)}`].filter(Boolean).join(', ') + ' of the wheel' : `Thanks for spending ${money(total)}!`);
   $('#wheelBack').hidden = false;
   $('#spinBtn').disabled = false; $('#spinBtn').classList.add('go'); $('#spinHint').hidden = false;
   $('#hub').disabled = false;
@@ -878,12 +906,12 @@ function startSpin() {
   $('#wheelBack').hidden = true; $('#spinBtn').disabled = true; $('#spinBtn').classList.remove('go'); $('#spinHint').hidden = true; $('#hub').disabled = true;
   $('#stage').classList.add('spinning');
   // Honest spin: pick a random point on the wheel. Whatever slice it falls in is the result,
-  // so the chance of winning is exactly the size of the golden slice.
+  // so the chance of each prize is exactly the size of its slices.
   const theta = rand() * 360;
   const seg = WH.segs.find(s => theta >= s.a0 && theta < s.a1) || WH.segs[WH.segs.length - 1];
   let sale = null;
   if (!WH.test) {
-    sale = recordSale({ wheel: WH.w, chance: WH.p, win: !!seg.win, label: seg.win ? S.prizes[WH.w].name : seg.label });
+    sale = recordSale({ wheel: WH.w, chance: WH.p.big, smallChance: WH.p.small, win: seg.win, prize: seg.k, label: seg.label });
     basket = emptyBasket();
   }
   const cur = WH.rot, curMod = ((cur % 360) + 360) % 360, target = (360 - theta) % 360;
@@ -916,7 +944,7 @@ function startSpin() {
     stage.classList.remove('spinning', 'suspense');
     if (ptr.animate) ptr.animate([{ transform: 'translateX(-50%) rotate(-30deg)' }, { transform: 'translateX(-50%) rotate(12deg)' }, { transform: 'translateX(-50%) rotate(0deg)' }], { duration: 520, easing: 'ease-out' });
     if (seg.win) {
-      $('#whSub').textContent = '⭐ GOLDEN SLICE! ⭐';
+      $('#whSub').textContent = seg.big ? '⭐ GOLDEN SLICE! ⭐' : '✨ SILVER SLICE! ✨';
       stage.classList.add('won');
       const fl = $('#flash'); if (fl.animate && !REDUCE) fl.animate([{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 0 }], { duration: 800 });
       if (!REDUCE && $('#wheelScreen').animate) $('#wheelScreen').animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-12px,5px)' }, { transform: 'translate(10px,-6px)' }, { transform: 'translate(-6px,4px)' }, { transform: 'translate(0,0)' }], { duration: 460 });
@@ -933,21 +961,24 @@ function startSpin() {
 }
 function letters(el, text) { // each letter bounces in on its own
   const parts = typeof Intl !== 'undefined' && Intl.Segmenter ? [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(text)].map(x => x.segment) : Array.from(text);
-  el.innerHTML = parts.map((ch, i) => ch === ' ' ? ' ' : `<span class="ltr" style="--i:${i}">${esc(ch)}</span>`).join('');
+  let out = '<span class="word">'; // keep each word in one piece when the line wraps
+  parts.forEach((ch, i) => { out += ch === ' ' ? '</span> <span class="word">' : `<span class="ltr" style="--i:${i}">${esc(ch)}</span>`; });
+  el.innerHTML = out + '</span>';
 }
 function showResult(seg) {
-  const pr = S.prizes[WH.w], card = $('#resultCard'), name = S.sellers[seller].name;
+  const pr = S.prizes[seg.k || WH.w], card = $('#resultCard'), name = S.sellers[seller].name;
   $('#rTag').hidden = !WH.test;
   $('#rays').hidden = !seg.win;
   if (seg.win) {
     $('#rEmoji').textContent = pr.emoji;
-    letters($('#rTitle'), 'WINNER! 🎉');
-    $('#rWhat').textContent = `FREE ${pr.name.toUpperCase()}!`;
-    $('#rSub').textContent = WH.test ? 'This is how a win looks.' : `${name}, hand over ${/^[aeiou]/i.test(pr.name) ? 'an' : 'a'} ${pr.name.toLowerCase()} token! (${left(WH.w)} left)`;
-    audio.win(); fx.burst(true);
-    if (!REDUCE) {
-      fx.rain([pr.emoji, '⭐', pr.emoji, '🎉', pr.emoji, '✨'], 48);
-      for (let k = 0; k < 7; k++) setTimeout(() => fx.firework(innerWidth * (.15 + rand() * .7), innerHeight * (.12 + rand() * .35)), 200 + k * 300);
+    letters($('#rTitle'), seg.big ? 'WINNER! 🎉' : 'YOU WIN! 🎉');
+    $('#rWhat').textContent = `${seg.big ? 'FREE ' : ''}${pr.name.toUpperCase()}!`;
+    $('#rSub').textContent = WH.test ? 'This is how a win looks.' : `${name}, hand over ${aAn(pr.name)}${seg.big ? ' token' : ''}! (${left(seg.k)} left)`;
+    if (seg.big) audio.win(); else { audio.ching(); audio.fun(); }
+    fx.burst(true);
+    if (!REDUCE) { // the big prize gets the full show, the small one a shorter one
+      fx.rain([pr.emoji, '⭐', pr.emoji, '🎉', pr.emoji, '✨'], seg.big ? 48 : 22);
+      for (let k = 0; k < (seg.big ? 7 : 2); k++) setTimeout(() => fx.firework(innerWidth * (.15 + rand() * .7), innerHeight * (.12 + rand() * .35)), 200 + k * 300);
     }
   } else {
     const [words, emo] = splitEmoji(seg.label);
@@ -997,7 +1028,7 @@ function buildLights() {
   $('#lights').innerHTML = `<svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#2c3a2e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>` + bulbs;
 }
 function attractLines() {
-  return ['Buy anything, get a spin of the wheel! 🎡', `Spin the wheel, find the golden slice ⭐`, `Merry Christmas from ${S.sellers[0].name} & ${S.sellers[1].name}! 🎄`, 'Ho ho ho! 🎅'];
+  return ['Buy anything, get a spin of the wheel! 🎡', 'Gold wins the big prize ⭐', ...(left('small') > 0 ? ['Silver wins a prize too ✨'] : []), `Merry Christmas from ${S.sellers[0].name} & ${S.sellers[1].name}! 🎄`, 'Ho ho ho! 🎅'];
 }
 function renderAttract() {
   $('#attNames').textContent = `${S.sellers[0].name} & ${S.sellers[1].name}'s`;
@@ -1008,7 +1039,8 @@ function renderAttract() {
   }).join(' ');
   [0, 1].forEach(n => { $('#face' + n).innerHTML = `<div class="ring"></div><div class="photo">${faceInner(n)}</div>${HAT}<div class="plate">${esc(S.sellers[n].name)}</div>`; });
   $('#attPrizes').innerHTML = [['kid', 'Kids'], ['adult', 'Grown-ups']].map(([w, who]) => left(w) > 0
-    ? `<span class="pchip">${who}: win a <b>FREE ${esc(S.prizes[w].name.toLowerCase())}</b> ${esc(S.prizes[w].emoji)}</span>` : '').join('');
+    ? `<span class="pchip">${who}: win a <b>FREE ${esc(S.prizes[w].name.toLowerCase())}</b> ${esc(S.prizes[w].emoji)}</span>` : '').join('')
+    + (left('small') > 0 ? `<span class="pchip">Or win <b>${esc(aAn(S.prizes.small.name))}</b> ${esc(S.prizes.small.emoji)}</span>` : '');
   buildLights();
   attLine = 0; $('#attLine').textContent = attractLines()[0]; $('#attLine').classList.remove('out');
 }
@@ -1080,21 +1112,27 @@ function renderSettings() {
 
     <section class="sec wide">
       <h3>Odds</h3>
-      <p class="help">The golden slice grows with how much someone spends. Each spin is honest: the slice you see is the real chance of winning.</p>
+      <p class="help">The gold slice (big prize) and silver slices (small prize) grow with how much someone spends. Each spin is honest: the slices you see are the real chances.</p>
       <div class="slider"><div class="lab"><span>Prize budget: share of takings that goes on prizes (on average)</span><b id="payoutLab"></b></div>
         <input type="range" min="5" max="50" step="5" data-k="payout" data-t="num" value="${S.payout}"></div>
+      <div class="slider"><div class="lab"><span>How much of that budget goes on the small prize</span><b id="shareLab"></b></div>
+        <input type="range" min="0" max="100" step="5" data-k="smallShare" data-t="num" value="${S.smallShare}"></div>
       <div class="slider"><div class="lab"><span>Biggest the golden slice can ever be</span><b id="capLab"></b></div>
         <input type="range" min="10" max="80" step="5" data-k="cap" data-t="num" value="${S.cap}"></div>
+      <div class="slider"><div class="lab"><span>Biggest the silver slices can ever be, added together</span><b id="smallCapLab"></b></div>
+        <input type="range" min="10" max="80" step="5" data-k="smallCap" data-t="num" value="${S.smallCap}"></div>
       <div id="liveOdds"></div>
     </section>
 
     <section class="sec">
       <h3>Prizes</h3>
-      <p class="help">Cost is what each prize costs you. Stock is how many you have: once they are gone the golden slice disappears, so you can never give away more than this.</p>
-      <div class="prize-head">Kids' wheel</div>
+      <p class="help">Cost is what each prize costs you. Stock is how many you have: once they are gone that slice disappears, so you can never give away more than this.</p>
+      <div class="prize-head">Big prize on the kids' wheel</div>
       <div class="row4">${fld('Emoji', 'prizes.kid.emoji')}${fld('Prize', 'prizes.kid.name')}${fld('Cost £', 'prizes.kid.cost', 'num')}${fld('Stock', 'prizes.kid.stock', 'num')}</div>
-      <div class="prize-head">Grown-ups' wheel</div>
+      <div class="prize-head">Big prize on the grown-ups' wheel</div>
       <div class="row4">${fld('Emoji', 'prizes.adult.emoji')}${fld('Prize', 'prizes.adult.name')}${fld('Cost £', 'prizes.adult.cost', 'num')}${fld('Stock', 'prizes.adult.stock', 'num')}</div>
+      <div class="prize-head">Small prize on both wheels</div>
+      <div class="row4">${fld('Emoji', 'prizes.small.emoji')}${fld('Prize', 'prizes.small.name')}${fld('Cost £', 'prizes.small.cost', 'num')}${fld('Stock', 'prizes.small.stock', 'num')}</div>
     </section>
 
     <section class="sec">
@@ -1104,12 +1142,9 @@ function renderSettings() {
     </section>
 
     <section class="sec">
-      <h3>Other wheel slices</h3>
-      <p class="help">The fun, free slices. One per line, an emoji on the end looks great.</p>
-      <div class="row2" style="grid-template-columns:1fr 1fr">
-        <label class="f"><span>Kids' wheel</span><textarea data-k="fun.kid" data-t="lines">${esc(S.fun.kid.join('\n'))}</textarea></label>
-        <label class="f"><span>Grown-ups' wheel</span><textarea data-k="fun.adult" data-t="lines">${esc(S.fun.adult.join('\n'))}</textarea></label>
-      </div>
+      <h3>When they don't win</h3>
+      <p class="help">The words on the red and green slices. An emoji on the end looks great.</p>
+      <div class="row2" style="grid-template-columns:1fr">${fld('Message', 'lose')}</div>
     </section>
 
     <section class="sec">
@@ -1151,8 +1186,8 @@ function renderSettings() {
 function updateLive() {
   if ($('#settings').hidden && !$('#liveStats')) return;
   const takings = day.sales.reduce((t, s) => t + (+s.total || 0), 0);
-  const kG = given('kid'), aG = given('adult');
-  const prizeCost = kG * S.prizes.kid.cost + aG * S.prizes.adult.cost;
+  const keys = ['kid', 'adult', 'small'];
+  const prizeCost = keys.reduce((t, k) => t + given(k) * S.prizes[k].cost, 0);
   const by = [0, 1].map(i => day.sales.filter(s => s.seller === i));
   const sumOf = a => a.reduce((t, s) => t + (+s.total || 0), 0);
   const ls = $('#liveStats');
@@ -1161,26 +1196,27 @@ function updateLive() {
       <div class="stat"><small>Sales</small><b>${day.sales.length}</b></div>
       <div class="stat bad"><small>Prizes cost</small><b>${money(prizeCost)}</b></div>
       <div class="stat good"><small>Left after prizes</small><b>${money(takings - prizeCost)}</b></div>
-      <div class="stat"><small>${esc(S.prizes.kid.emoji)} ${esc(S.prizes.kid.name)} won</small><b>${kG}</b> <small>${left('kid')} left of ${stock('kid')}</small></div>
-      <div class="stat"><small>${esc(S.prizes.adult.emoji)} ${esc(S.prizes.adult.name)} won</small><b>${aG}</b> <small>${left('adult')} left of ${stock('adult')}</small></div>
+      ${keys.map(k => `<div class="stat"><small>${esc(S.prizes[k].emoji)} ${esc(S.prizes[k].name)} won</small><b>${given(k)}</b> <small>${left(k)} left of ${stock(k)}</small></div>`).join('')}
       ${by.map((a, i) => `<div class="stat"><small>${esc(S.sellers[i].emoji)} ${esc(S.sellers[i].name)}</small><b>${money(sumOf(a))}</b> <small>${a.length} sales</small></div>`).join('')}
     </div>`;
   const pl = $('#payoutLab'); if (pl) pl.textContent = S.payout + '%';
   const cl = $('#capLab'); if (cl) cl.textContent = S.cap + '%';
+  const sh = $('#shareLab'); if (sh) sh.textContent = S.smallShare + '%';
+  const sc = $('#smallCapLab'); if (sc) sc.textContent = S.smallCap + '%';
   const lo = $('#liveOdds');
   if (lo) {
     const spends = [...new Set(S.items.map(i => +i.price).concat([5, 10]))].filter(v => v > 0).sort((a, b) => a - b);
-    const worst = stock('kid') * S.prizes.kid.cost + stock('adult') * S.prizes.adult.cost;
-    lo.innerHTML = `<table class="odds"><tr><th>If they spend</th><th>${esc(S.prizes.kid.emoji)} ${esc(S.prizes.kid.name)} chance</th><th>${esc(S.prizes.adult.emoji)} ${esc(S.prizes.adult.name)} chance</th></tr>
-      ${spends.map(v => { const k = chance('kid', v, true), a = chance('adult', v, true); return `<tr><td><b>${money(v)}</b></td><td>${pct(k)} <small>${oneIn(k)}</small></td><td>${pct(a)} <small>${oneIn(a)}</small></td></tr>`; }).join('')}
+    const worst = keys.reduce((t, k) => t + stock(k) * S.prizes[k].cost, 0), smallP = Math.round(S.payout * S.smallShare) / 100;
+    lo.innerHTML = `<table class="odds"><tr><th>If they spend</th><th>${esc(S.prizes.kid.emoji)} ${esc(S.prizes.kid.name)} chance</th><th>${esc(S.prizes.adult.emoji)} ${esc(S.prizes.adult.name)} chance</th><th>${esc(S.prizes.small.emoji)} ${esc(S.prizes.small.name)} chance</th></tr>
+      ${spends.map(v => { const ko = odds('kid', v, true), ao = odds('adult', v, true), k = ko.big, a = ao.big; return `<tr><td><b>${money(v)}</b></td><td>${pct(k)} <small>${oneIn(k)}</small></td><td>${pct(a)} <small>${oneIn(a)}</small></td><td>${pct(ko.small) === pct(ao.small) ? `${pct(ko.small)} <small>${oneIn(ko.small)}</small>` : `${pct(ko.small)} kids, ${pct(ao.small)} grown-ups`}</td></tr>`; }).join('')}
       </table>
-      <div class="note-box">On average about <b>${S.payout}p of every £1</b> taken goes back out as prizes (a bit less on big spends, where the slice hits its ${S.cap}% limit).
+      <div class="note-box">On average about <b>${S.payout}p of every £1</b> taken goes back out as prizes: ${+(S.payout - smallP).toFixed(2)}p on big prizes and ${smallP}p on small ones (a bit less on big spends, where the slices hit their limits).
       Worst case, if every prize in stock is won, prizes cost you <b>${money(worst)}</b> in total. You can never lose more than that.</div>`;
   }
   const lsl = $('#liveSales');
   if (lsl) lsl.innerHTML = day.sales.length ? day.sales.slice().reverse().map(s => {
     const tm = new Date(s.t); const hh = String(tm.getHours()).padStart(2, '0') + ':' + String(tm.getMinutes()).padStart(2, '0');
-    const what = s.wheel ? (s.win ? `${S.prizes[s.wheel].emoji} WON ${esc(s.label)}` : `${s.wheel === 'kid' ? '🧒' : '🧑'} ${esc(s.label)}`) : 'No spin';
+    const what = s.wheel ? (s.win ? `${S.prizes[s.prize || s.wheel].emoji} WON ${esc(s.label)}` : `${s.wheel === 'kid' ? '🧒' : '🧑'} ${esc(s.label)}`) : 'No spin';
     return `<div class="sale"><span class="tm">${hh}</span><span>${esc(S.sellers[s.seller]?.emoji || '')} ${money(s.total)} · ${what}</span><span></span><button class="x" data-act="delSale" data-id="${esc(s.id)}">✕</button></div>`;
   }).join('') : '<p class="help">No sales yet.</p>';
 }
