@@ -8,7 +8,7 @@ A till and prize wheel for Link and Marcus's stall at the pub Christmas fair. Pl
 
 ## How it works
 
-0. It opens on a **holding screen** (fairy lights, a sleigh, Link and Marcus in Santa hats, TOUCH TO START). It comes back by itself after 60 seconds with no taps and an empty basket, or tap the title on the till to show it. It plays sleigh bells and a bit of "We Wish You a Merry Christmas" as it appears.
+0. It opens on a **holding screen** (fairy lights, a sleigh, Link and Marcus in Santa hats, TOUCH TO START). It comes back by itself after 10 seconds with no taps and an empty basket, or tap the title on the till to show it. It plays sleigh bells and a bit of "We Wish You a Merry Christmas" as it appears.
 1. Tap the item buttons to fill the basket (tap more than once for more of the same, the minus button takes one off). Items: Santa glasses £2.50, hair band £2, music box £3, pen £1, straw £1.50, coffee cup £4.
 2. **Paid! Spin time** shows the total, a change helper, and asks who is spinning: a kid (ice cream wheel) or a grown-up (drink wheel).
 3. Tap SPIN or flick the wheel. Gold wins the big prize (ice cream or drink), silver wins the small prize, red and green say "Better luck next time".
@@ -24,7 +24,7 @@ A till and prize wheel for Link and Marcus's stall at the pub Christmas fair. Pl
 
 ## Grown-ups' settings
 
-Hold the ⚙️ cog for about a second, then enter the PIN. Change prices, prizes, costs, stock, odds, the "Better luck next time" message, names, holding screen timer and PIN. Add a photo of each seller under **Photos** (camera or photo library); photos are cropped square and kept on the iPad only, never in this repo. See takings, prizes given and per-kid totals, remove mistaken sales, run practice spins, or start a new day.
+Hold the ⚙️ cog for about a second, then enter the PIN (it starts as **1234**; set your own in settings, which stays on that iPad). Change prices, prizes, costs, stock, odds, the "Better luck next time" message, names, holding screen timer and PIN. Add a photo of each seller under **Photos** (camera or photo library); photos are cropped square and kept on the iPad only, never in this repo. See takings, prizes given and per-kid totals, remove mistaken sales, run practice spins, or start a new day.
 
 Everything is saved on the iPad itself (browser storage). Nothing is sent anywhere.
 
