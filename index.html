@@ -476,7 +476,7 @@ table.odds{width:100%; border-collapse:collapse; font-size:17px}
 <script>
 (() => {
 'use strict';
-const VERSION = '1.6';
+const VERSION = '1.7';
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -514,7 +514,7 @@ const DEFAULTS = {
   lose: 'Better luck next time 🍀',
   sound: true,
   attract: 60, // seconds of no taps before the holding screen comes back (0 = never)
-  pin: '1225'
+  pin: '1702'
 };
 function merge(def, val) {
   if (val === undefined || val === null) return clone(def);
@@ -528,6 +528,7 @@ function merge(def, val) {
 }
 const savedSettings = store.get('stall.settings');
 if (savedSettings && savedSettings.itemsRev !== DEFAULTS.itemsRev) { delete savedSettings.items; delete savedSettings.itemsRev; }
+if (savedSettings && savedSettings.pin === '1225') delete savedSettings.pin; // the old default: move on to the new one, but keep a PIN someone chose
 let S = merge(DEFAULTS, savedSettings);
 let day = store.get('stall.day', null) || { sales: [] };
 if (!Array.isArray(day.sales)) day = { sales: [] };

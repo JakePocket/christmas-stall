@@ -24,7 +24,7 @@ A till and prize wheel for Link and Marcus's stall at the pub Christmas fair. Pl
 
 ## Grown-ups' settings
 
-Hold the ⚙️ cog for about a second, then enter the PIN (default **1225**). Change prices, prizes, costs, stock, odds, the "Better luck next time" message, names, holding screen timer and PIN. Add a photo of each seller under **Photos** (camera or photo library); photos are cropped square and kept on the iPad only, never in this repo. See takings, prizes given and per-kid totals, remove mistaken sales, run practice spins, or start a new day.
+Hold the ⚙️ cog for about a second, then enter the PIN. Change prices, prizes, costs, stock, odds, the "Better luck next time" message, names, holding screen timer and PIN. Add a photo of each seller under **Photos** (camera or photo library); photos are cropped square and kept on the iPad only, never in this repo. See takings, prizes given and per-kid totals, remove mistaken sales, run practice spins, or start a new day.
 
 Everything is saved on the iPad itself (browser storage). Nothing is sent anywhere.
 
