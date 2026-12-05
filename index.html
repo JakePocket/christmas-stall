@@ -476,7 +476,7 @@ table.odds{width:100%; border-collapse:collapse; font-size:17px}
 <script>
 (() => {
 'use strict';
-const VERSION = '1.8';
+const VERSION = '1.9';
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -503,12 +503,14 @@ const DEFAULTS = {
   ],
   itemsRev: 2, // bump when the items above are replaced, so an iPad with older saved items picks up the new ones
   prizes: {
-    kid:   { emoji: '🍦', name: 'Ice cream', cost: 4, stock: 5 },
-    adult: { emoji: '🍺', name: 'Drink', cost: 8, stock: 3 },
-    small: { emoji: '🎁', name: 'Small prize', cost: 0.5, stock: 20 } // placeholder; on both wheels, one shared pile
+    kid:        { emoji: '🎁', name: 'Mystery prize', cost: 4.5, stock: 3 },
+    adult:      { emoji: '🍺', name: 'Drink', cost: 7, stock: 3 },
+    kidSmall:   { emoji: '🍫', name: 'Chocolate prize', cost: 1, stock: 4 },
+    adultSmall: { emoji: '🍫', name: 'Chocolate prize', cost: 2.5, stock: 4 }
   },
+  prizesRev: 2, // bump when the prizes above are replaced, so an iPad with older saved prizes picks up the new ones
   payout: 20,     // % of what someone spends that, on average, comes back as prizes (big and small together)
-  smallShare: 25, // % of that budget that goes on the small prize
+  smallShare: 25, // % of that budget that goes on the small prizes
   cap: 50,        // the golden slice never gets bigger than this % of the wheel
   smallCap: 40,   // same for the silver (small prize) slices
   lose: 'Better luck next time 🍀',
@@ -529,6 +531,7 @@ function merge(def, val) {
 }
 const savedSettings = store.get('stall.settings');
 if (savedSettings && savedSettings.itemsRev !== DEFAULTS.itemsRev) { delete savedSettings.items; delete savedSettings.itemsRev; }
+if (savedSettings && savedSettings.prizesRev !== DEFAULTS.prizesRev) { delete savedSettings.prizes; delete savedSettings.prizesRev; }
 if (savedSettings && savedSettings.pin === '1225') delete savedSettings.pin; // the old default: move on to the new one, but keep a PIN someone chose
 if (savedSettings && savedSettings.attractRev !== DEFAULTS.attractRev) { if (savedSettings.attract === 60) delete savedSettings.attract; delete savedSettings.attractRev; }
 let S = merge(DEFAULTS, savedSettings);
@@ -546,19 +549,22 @@ const saveDay = () => store.set('stall.day', day);
 
 /* ------------------------------------------------------------------ odds */
 const stock = w => Math.max(0, Math.floor(+S.prizes[w].stock || 0));
-const given = k => day.sales.filter(s => s.win && (s.prize || s.wheel) === k).length; // sales from before v1.6 have no .prize
+const PRIZE_KEYS = ['kid', 'kidSmall', 'adult', 'adultSmall']; // each wheel has a big prize (gold) and a small one (silver)
+const isSmall = k => /Small$/.test(k || '');
+const given = k => day.sales.filter(s => s.win && (s.prize || s.wheel) === k).length; // sales from before v1.6 have no .prize; v1.6 to v1.8 small wins ('small') match no prize now
 const left = k => Math.max(0, stock(k) - given(k));
-function chance(k, total, ignoreStock) { // k = 'kid', 'adult' or 'small'
+function chance(k, total, ignoreStock) { // k is one of PRIZE_KEYS
   if (!ignoreStock && left(k) <= 0) return 0;
-  const small = k === 'small', cost = +S.prizes[k].cost || 0, cap = small ? S.smallCap : S.cap;
+  const small = isSmall(k), cost = +S.prizes[k].cost || 0, cap = small ? S.smallCap : S.cap;
   const budget = S.payout * (small ? S.smallShare : 100 - S.smallShare) / 100;
   const raw = budget <= 0 ? 0 : cost > 0 ? budget * total / cost : cap;
   return Math.max(0, Math.min(cap, raw)) / 100;
 }
 function odds(w, total, ignoreStock) { // the whole wheel: at least 10% is always "better luck next time"
   const big = chance(w, total, ignoreStock);
-  return { big, small: Math.max(0, Math.min(chance('small', total, ignoreStock), .9 - big)) };
+  return { big, small: Math.max(0, Math.min(chance(w + 'Small', total, ignoreStock), .9 - big)) };
 }
+const anySmallLeft = () => left('kidSmall') + left('adultSmall') > 0;
 const aAn = n => (/^[aeiou]/i.test(n) ? 'an ' : 'a ') + n.toLowerCase();
 const pct = p => (p * 100 < 10 && p > 0 ? (p * 100).toFixed(1).replace(/\.0$/, '') : Math.round(p * 100)) + '%';
 const oneIn = p => p <= 0 ? 'never' : p >= 0.5 ? (p >= .99 ? 'every time' : 'about 1 in ' + Math.max(1, Math.round(1 / p))) : 'about 1 in ' + Math.round(1 / p);
@@ -764,7 +770,7 @@ function openPay() {
   $('#change').textContent = '';
   for (const w of ['kid', 'adult']) {
     const p = S.prizes[w];
-    $('#' + w + 'Who').textContent = left(w) > 0 ? `Spin for a free ${p.name.toLowerCase()}` : left('small') > 0 ? `Spin for ${aAn(S.prizes.small.name)}` : `All gone, spin for fun`;
+    $('#' + w + 'Who').textContent = left(w) > 0 ? `Spin for a free ${p.name.toLowerCase()}` : left(w + 'Small') > 0 ? `Spin for ${aAn(S.prizes[w + 'Small'].name)}` : `All gone, spin for fun`;
     $('#' + w + 'Em').textContent = p.emoji;
   }
   $('#pay').hidden = false;
@@ -791,12 +797,12 @@ const WH = { w: 'kid', total: 0, test: false, segs: [], rot: 0, spinning: false,
 function buildSegs(w, p) {
   // gold = big prize (one slice), silver = small prize (one slice, or two once it is big enough to share), red and green = better luck next time
   const lose = 1 - p.big - p.small, nL = lose < .24 ? 2 : 4, nS = p.small <= 0 ? 0 : p.small >= .16 && nL === 4 ? 2 : 1;
-  const G = { k: w, size: p.big }, V = { k: 'small', size: nS ? p.small / nS : 0 }, L = { k: null, size: lose / nL };
+  const G = { k: w, size: p.big }, V = { k: w + 'Small', size: nS ? p.small / nS : 0 }, L = { k: null, size: lose / nL };
   const order = nL === 2 ? [G, L, V, L] : nS === 2 ? [G, L, V, L, L, V, L] : [G, L, L, V, L, L];
   const label = (S.lose || '').trim() || 'Better luck next time 🍀';
   let a = 0, n = 0;
   const segs = order.filter(x => x.size > 0).map(x => {
-    const pr = x.k && S.prizes[x.k], g = { k: x.k, win: !!x.k, big: !!x.k && x.k !== 'small', size: x.size, label: pr ? pr.name : label, emoji: pr ? pr.emoji : '' };
+    const pr = x.k && S.prizes[x.k], g = { k: x.k, win: !!x.k, big: !!x.k && !isSmall(x.k), size: x.size, label: pr ? pr.name : label, emoji: pr ? pr.emoji : '' };
     g.a0 = a; a += x.size * 360; g.a1 = a;
     if (!g.win) g.col = LOSE_COLOURS[n++ % 2];
     return g;
@@ -886,13 +892,13 @@ function openWheel(w, total, test) {
   WH.segs = buildSegs(w, WH.p);
   const pr = S.prizes[w];
   $('#whTitle').textContent = w === 'kid' ? `${pr.emoji} Kids' Wheel` : `${pr.emoji} Grown-ups' Wheel`;
-  const sm = S.prizes.small, P = WH.p;
+  const sm = S.prizes[w + 'Small'], P = WH.p;
   const gold = `<b>Gold</b> wins a <b>FREE ${esc(pr.name.toUpperCase())}</b>`, silver = `<b class="sv">silver</b> wins ${esc(aAn(sm.name))}`;
   $('#whSub').innerHTML = P.big > 0 ? gold + (P.small > 0 ? `, ${silver}!` : '!')
     : P.small > 0 ? `The ${esc(pr.name.toLowerCase())} prizes have gone, but ${silver}!` : 'All the prizes have gone, but spin for fun!';
   const chip = $('#whChip');
   chip.className = 'chip' + (test ? ' test' : '');
-  chip.textContent = test ? `Practice spin (${money(total)} spend), not counted` : (P.big + P.small > 0 ? `You spent ${money(total)}: ` + [P.big > 0 && `gold is ${pct(P.big)}`, P.small > 0 && `silver is ${pct(P.small)}`].filter(Boolean).join(', ') + ' of the wheel' : `Thanks for spending ${money(total)}!`);
+  chip.textContent = test ? `Practice spin (${money(total)} spend), not counted` : P.big + P.small > 0 ? 'Good luck! 🤞' : `Thanks for spending ${money(total)}!`; // no odds on show here: they are in settings
   $('#wheelBack').hidden = false;
   $('#spinBtn').disabled = false; $('#spinBtn').classList.add('go'); $('#spinHint').hidden = false;
   $('#hub').disabled = false;
@@ -1031,7 +1037,7 @@ function buildLights() {
   $('#lights').innerHTML = `<svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#2c3a2e" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>` + bulbs;
 }
 function attractLines() {
-  return ['Buy anything, get a spin of the wheel! 🎡', 'Gold wins the big prize ⭐', ...(left('small') > 0 ? ['Silver wins a prize too ✨'] : []), `Merry Christmas from ${S.sellers[0].name} & ${S.sellers[1].name}! 🎄`, 'Ho ho ho! 🎅'];
+  return ['Buy anything, get a spin of the wheel! 🎡', 'Gold wins the big prize ⭐', ...(anySmallLeft() ? ['Silver wins a prize too ✨'] : []), `Merry Christmas from ${S.sellers[0].name} & ${S.sellers[1].name}! 🎄`, 'Ho ho ho! 🎅'];
 }
 function renderAttract() {
   $('#attNames').textContent = `${S.sellers[0].name} & ${S.sellers[1].name}'s`;
@@ -1043,7 +1049,8 @@ function renderAttract() {
   [0, 1].forEach(n => { $('#face' + n).innerHTML = `<div class="ring"></div><div class="photo">${faceInner(n)}</div>${HAT}<div class="plate">${esc(S.sellers[n].name)}</div>`; });
   $('#attPrizes').innerHTML = [['kid', 'Kids'], ['adult', 'Grown-ups']].map(([w, who]) => left(w) > 0
     ? `<span class="pchip">${who}: win a <b>FREE ${esc(S.prizes[w].name.toLowerCase())}</b> ${esc(S.prizes[w].emoji)}</span>` : '').join('')
-    + (left('small') > 0 ? `<span class="pchip">Or win <b>${esc(aAn(S.prizes.small.name))}</b> ${esc(S.prizes.small.emoji)}</span>` : '');
+    + [...new Map(['kidSmall', 'adultSmall'].filter(k => left(k) > 0).map(k => [S.prizes[k].name.toLowerCase(), S.prizes[k]])).values()] // the same small prize on both wheels shows once
+      .map(p => `<span class="pchip">Or win <b>${esc(aAn(p.name))}</b> ${esc(p.emoji)}</span>`).join('');
   buildLights();
   attLine = 0; $('#attLine').textContent = attractLines()[0]; $('#attLine').classList.remove('out');
 }
@@ -1118,7 +1125,7 @@ function renderSettings() {
       <p class="help">The gold slice (big prize) and silver slices (small prize) grow with how much someone spends. Each spin is honest: the slices you see are the real chances.</p>
       <div class="slider"><div class="lab"><span>Prize budget: share of takings that goes on prizes (on average)</span><b id="payoutLab"></b></div>
         <input type="range" min="5" max="50" step="5" data-k="payout" data-t="num" value="${S.payout}"></div>
-      <div class="slider"><div class="lab"><span>How much of that budget goes on the small prize</span><b id="shareLab"></b></div>
+      <div class="slider"><div class="lab"><span>How much of that budget goes on the small prizes</span><b id="shareLab"></b></div>
         <input type="range" min="0" max="100" step="5" data-k="smallShare" data-t="num" value="${S.smallShare}"></div>
       <div class="slider"><div class="lab"><span>Biggest the golden slice can ever be</span><b id="capLab"></b></div>
         <input type="range" min="10" max="80" step="5" data-k="cap" data-t="num" value="${S.cap}"></div>
@@ -1130,12 +1137,8 @@ function renderSettings() {
     <section class="sec">
       <h3>Prizes</h3>
       <p class="help">Cost is what each prize costs you. Stock is how many you have: once they are gone that slice disappears, so you can never give away more than this.</p>
-      <div class="prize-head">Big prize on the kids' wheel</div>
-      <div class="row4">${fld('Emoji', 'prizes.kid.emoji')}${fld('Prize', 'prizes.kid.name')}${fld('Cost £', 'prizes.kid.cost', 'num')}${fld('Stock', 'prizes.kid.stock', 'num')}</div>
-      <div class="prize-head">Big prize on the grown-ups' wheel</div>
-      <div class="row4">${fld('Emoji', 'prizes.adult.emoji')}${fld('Prize', 'prizes.adult.name')}${fld('Cost £', 'prizes.adult.cost', 'num')}${fld('Stock', 'prizes.adult.stock', 'num')}</div>
-      <div class="prize-head">Small prize on both wheels</div>
-      <div class="row4">${fld('Emoji', 'prizes.small.emoji')}${fld('Prize', 'prizes.small.name')}${fld('Cost £', 'prizes.small.cost', 'num')}${fld('Stock', 'prizes.small.stock', 'num')}</div>
+      ${PRIZE_KEYS.map(k => `<div class="prize-head">${isSmall(k) ? 'Small prize (silver)' : 'Big prize (gold)'} on the ${k.startsWith('kid') ? "kids'" : "grown-ups'"} wheel</div>
+      <div class="row4">${fld('Emoji', `prizes.${k}.emoji`)}${fld('Prize', `prizes.${k}.name`)}${fld('Cost £', `prizes.${k}.cost`, 'num')}${fld('Stock', `prizes.${k}.stock`, 'num')}</div>`).join('')}
     </section>
 
     <section class="sec">
@@ -1189,7 +1192,7 @@ function renderSettings() {
 function updateLive() {
   if ($('#settings').hidden && !$('#liveStats')) return;
   const takings = day.sales.reduce((t, s) => t + (+s.total || 0), 0);
-  const keys = ['kid', 'adult', 'small'];
+  const keys = PRIZE_KEYS;
   const prizeCost = keys.reduce((t, k) => t + given(k) * S.prizes[k].cost, 0);
   const by = [0, 1].map(i => day.sales.filter(s => s.seller === i));
   const sumOf = a => a.reduce((t, s) => t + (+s.total || 0), 0);
@@ -1199,7 +1202,7 @@ function updateLive() {
       <div class="stat"><small>Sales</small><b>${day.sales.length}</b></div>
       <div class="stat bad"><small>Prizes cost</small><b>${money(prizeCost)}</b></div>
       <div class="stat good"><small>Left after prizes</small><b>${money(takings - prizeCost)}</b></div>
-      ${keys.map(k => `<div class="stat"><small>${esc(S.prizes[k].emoji)} ${esc(S.prizes[k].name)} won</small><b>${given(k)}</b> <small>${left(k)} left of ${stock(k)}</small></div>`).join('')}
+      ${keys.map(k => `<div class="stat"><small>${esc(S.prizes[k].emoji)} ${esc(S.prizes[k].name)} (${k.startsWith('kid') ? 'kids' : 'grown-ups'}) won</small><b>${given(k)}</b> <small>${left(k)} left of ${stock(k)}</small></div>`).join('')}
       ${by.map((a, i) => `<div class="stat"><small>${esc(S.sellers[i].emoji)} ${esc(S.sellers[i].name)}</small><b>${money(sumOf(a))}</b> <small>${a.length} sales</small></div>`).join('')}
     </div>`;
   const pl = $('#payoutLab'); if (pl) pl.textContent = S.payout + '%';
@@ -1210,8 +1213,9 @@ function updateLive() {
   if (lo) {
     const spends = [...new Set(S.items.map(i => +i.price).concat([5, 10]))].filter(v => v > 0).sort((a, b) => a - b);
     const worst = keys.reduce((t, k) => t + stock(k) * S.prizes[k].cost, 0), smallP = Math.round(S.payout * S.smallShare) / 100;
-    lo.innerHTML = `<table class="odds"><tr><th>If they spend</th><th>${esc(S.prizes.kid.emoji)} ${esc(S.prizes.kid.name)} chance</th><th>${esc(S.prizes.adult.emoji)} ${esc(S.prizes.adult.name)} chance</th><th>${esc(S.prizes.small.emoji)} ${esc(S.prizes.small.name)} chance</th></tr>
-      ${spends.map(v => { const ko = odds('kid', v, true), ao = odds('adult', v, true), k = ko.big, a = ao.big; return `<tr><td><b>${money(v)}</b></td><td>${pct(k)} <small>${oneIn(k)}</small></td><td>${pct(a)} <small>${oneIn(a)}</small></td><td>${pct(ko.small) === pct(ao.small) ? `${pct(ko.small)} <small>${oneIn(ko.small)}</small>` : `${pct(ko.small)} kids, ${pct(ao.small)} grown-ups`}</td></tr>`; }).join('')}
+    const th = k => `<th>${esc(S.prizes[k].emoji)} ${esc(S.prizes[k].name)}<br><small>${k.startsWith('kid') ? 'kids' : 'grown-ups'}</small></th>`, td = p => `<td>${pct(p)} <small>${oneIn(p)}</small></td>`;
+    lo.innerHTML = `<table class="odds"><tr><th>If they spend</th>${PRIZE_KEYS.map(th).join('')}</tr>
+      ${spends.map(v => { const ko = odds('kid', v, true), ao = odds('adult', v, true); return `<tr><td><b>${money(v)}</b></td>${[ko.big, ko.small, ao.big, ao.small].map(td).join('')}</tr>`; }).join('')}
       </table>
       <div class="note-box">On average about <b>${S.payout}p of every £1</b> taken goes back out as prizes: ${+(S.payout - smallP).toFixed(2)}p on big prizes and ${smallP}p on small ones (a bit less on big spends, where the slices hit their limits).
       Worst case, if every prize in stock is won, prizes cost you <b>${money(worst)}</b> in total. You can never lose more than that.</div>`;
@@ -1219,7 +1223,7 @@ function updateLive() {
   const lsl = $('#liveSales');
   if (lsl) lsl.innerHTML = day.sales.length ? day.sales.slice().reverse().map(s => {
     const tm = new Date(s.t); const hh = String(tm.getHours()).padStart(2, '0') + ':' + String(tm.getMinutes()).padStart(2, '0');
-    const what = s.wheel ? (s.win ? `${S.prizes[s.prize || s.wheel].emoji} WON ${esc(s.label)}` : `${s.wheel === 'kid' ? '🧒' : '🧑'} ${esc(s.label)}`) : 'No spin';
+    const what = s.wheel ? (s.win ? `${(S.prizes[s.prize] || S.prizes[s.wheel]).emoji} WON ${esc(s.label)}` : `${s.wheel === 'kid' ? '🧒' : '🧑'} ${esc(s.label)}`) : 'No spin';
     return `<div class="sale"><span class="tm">${hh}</span><span>${esc(S.sellers[s.seller]?.emoji || '')} ${money(s.total)} · ${what}</span><span></span><button class="x" data-act="delSale" data-id="${esc(s.id)}">✕</button></div>`;
   }).join('') : '<p class="help">No sales yet.</p>';
 }
